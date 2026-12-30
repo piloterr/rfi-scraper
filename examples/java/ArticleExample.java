@@ -14,7 +14,7 @@ public class ArticleExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights");
+        String query = "query=" + enc("https://www.rfi.fr/en/africa/20261228-zambia-s-civil-society-rallies-against-bid-to-scrap-presidential-term-limits");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/rfi/article?" + query))

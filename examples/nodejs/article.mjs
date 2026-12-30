@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights",
+  "query": "https://www.rfi.fr/en/africa/20261228-zambia-s-civil-society-rallies-against-bid-to-scrap-presidential-term-limits",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/rfi/article?${params}`, {

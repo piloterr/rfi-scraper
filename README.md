@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="RFI Scraper API by Piloterr – scrape RFI data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=rfi-scraper"><img src="images/banner.png" alt="RFI Scraper API by Piloterr – scrape RFI data as JSON" width="100%"></a>
 </p>
 
 # RFI Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=rfi-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr RFI Scraper API** lets you extract public data from RFI as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **RFI Article API** — Read one RFI story: headline, byline, timestamps, and paragraphs.
-- **RFI Search API** — List RFI stories from the front page or a keyword.
+- **RFI Article API** — Get the headline, summary, authors, dates, section, image and full text of an RFI news story from its URL, for media monitoring or text analysis.
+- **RFI Search API** — List RFI news headlines and links from the front page or a section page, or filter the front page by keyword, to track new stories.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [RFI Article API](#rfi-article-api) | `/v2/rfi/article` | 100 | Read one RFI story |
-| [RFI Search API](#rfi-search-api) | `/v2/rfi/search` | 100 | List RFI stories from the front page or a keyword. |
+| [RFI Article API](#rfi-article-api) | `/v2/rfi/article` | 100 | Get the headline, summary, authors, dates, section, image and full text of an RFI news story from its URL, for media monitoring or text analysis. |
+| [RFI Search API](#rfi-search-api) | `/v2/rfi/search` | 100 | List RFI news headlines and links from the front page or a section page, or filter the front page by keyword, to track new stories. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=rfi-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## RFI Article API
 
-Read one RFI story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, authors, dates, section, image and full text of an RFI news story from its URL, for media monitoring or text analysis.
 
 `GET | POST https://api.piloterr.com/v2/rfi/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one RFI story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | RFI article URL. |
+| `query` | string | ✅ | URL of a story on rfi.fr, such as a url value returned by RFI Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/rfi/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights",
+        "query": "https://www.rfi.fr/en/africa/20261228-zambia-s-civil-society-rallies-against-bid-to-scrap-presidential-term-limits",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type RfiArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights",
+  "query": "https://www.rfi.fr/en/africa/20261228-zambia-s-civil-society-rallies-against-bid-to-scrap-presidential-term-limits",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/rfi/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/rfi/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights"}
+{"query": "https://www.rfi.fr/en/africa/20261228-zambia-s-civil-society-rallies-against-bid-to-scrap-presidential-term-limits"}
 ```
 </details>
 
@@ -124,19 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights",
-  "title": "Mauritius looks to migrants to fill jobs as concerns grow over workers' rights",
+  "url": "https://www.rfi.fr/en/international/20261228-french-left-calls-for-action-as-trump-launches-military-strike-on-cuba",
+  "title": "Macron condemns US military strike on Cuba as a violation of international law",
   "authors": [
     "example"
   ],
-  "section": "Africa",
-  "image_url": "https://s.rfi.fr/media/display/0511097a-3c07-11ef-8c06-005056a97e36/w:1280/p:16x9/Manif%20Port-Louis.jpg",
+  "section": "International",
+  "image_url": "https://s.rfi.fr/media/display/0758b366-02bd-11f2-8788-dda51d11c6f2/w:1280/p:16x9/AP26362456620125.jpg",
   "paragraphs": [
-    "Mauritius is increasingly turning to foreign labour as its population ages, birth rates remain low and employers struggle to fill jobs th…",
-    "From factories and construction sites to hotels and farms, employers across Mauritius are struggling to find enough local staff. Unemploy…"
+    "French President Emmanuel Macron has condemned Monday's United States military strike on Cuba as a violation of international law, and ur…",
+    "Issued on: 28/12/2026 - 09:07Modified: 28/12/2026 - 15:45"
   ],
-  "description": "Mauritius is increasingly turning to foreign labour as its population ages, birth rates remain low and employers struggle to fill jobs th…",
-  "published_at": "2026-12-06T16:55:23+00:00"
+  "updated_at": "2026-12-28T14:45:28+00:00",
+  "description": "French President Emmanuel Macron has condemned Monday's United States military strike on Cuba as a violation of international law, and ur…",
+  "published_at": "2026-12-28T08:07:34+00:00"
 }
 ```
 
@@ -144,18 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names of the credited authors, such as RFI. |
+| `section` | string | Section of the site, such as Africa or International. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Summary published with the story. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## RFI Search API
 
-List RFI stories from the front page or a keyword.
+List RFI news headlines and links from the front page or a section page, or filter the front page by keyword, to track new stories.
 
 `GET | POST https://api.piloterr.com/v2/rfi/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +166,8 @@ List RFI stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a RFI URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a page URL on rfi.fr such as a section, or keywords that filter the front page headlines. |
+| `page` | number | — | Page of the list, starting at 1, with 20 stories per page. |
 
 ### Python example
 
@@ -177,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/rfi/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.rfi.fr",
+        "query": "https://www.rfi.fr/en/africa/",
     },
     timeout=120,
 )
@@ -194,7 +197,6 @@ type RfiSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +208,7 @@ type RfiSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.rfi.fr",
+  "query": "https://www.rfi.fr/en/africa/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/rfi/search?${params}`, {
@@ -227,7 +229,7 @@ POST https://api.piloterr.com/v2/rfi/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.rfi.fr"}
+{"query": "https://www.rfi.fr/en/africa/"}
 ```
 </details>
 
@@ -239,17 +241,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.rfi.fr/en/africa/20261206-mauritius-looks-to-migrants-to-fill-jobs-as-concerns-grow-over-workers-rights",
-      "title": "Mauritius looks to migrants to fill jobs as concerns grow over workers' rights",
-      "image_url": "https://s.rfi.fr/media/display/0511097a-3c07-11ef-8c06-005056a97e36/w:1280/p:16x9/Manif%20Port-Louis.jpg"
+      "url": "https://www.rfi.fr/en/international/20261228-french-left-calls-for-action-as-trump-launches-military-strike-on-cuba",
+      "title": "Macron condemns US military strike on Cuba as a violation of international law"
+    },
+    {
+      "url": "https://www.rfi.fr/en/international-news/20261228-trump-cuba-strikes-spark-fury-cheers-in-us-congress",
+      "title": "Trump Cuba strikes spark fury, cheers in US Congress"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 34
+    "per_page": 4,
+    "total_pages": 1,
+    "total_results": 4
   }
 }
 ```
@@ -258,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories of the page, each with title, url and image_url when the card has an image. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results and total_pages of the list read, and next, which is null. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — RFI plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — RFI plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=rfi-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/rfi/article` **100**, `/v2/rfi/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/rfi/article` **100**, `/v2/rfi/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=rfi-scraper) for plans.
 
 ### What data does the RFI API return?
 
-Each endpoint returns structured JSON: **RFI Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **RFI Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **RFI Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **RFI Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate RFI results?
 
@@ -355,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=rfi-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=rfi-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=rfi-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=rfi-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>RFI is a trademark of its respective owner. This repository is not affiliated with or endorsed by RFI. Examples are released under the MIT license.</sub>
